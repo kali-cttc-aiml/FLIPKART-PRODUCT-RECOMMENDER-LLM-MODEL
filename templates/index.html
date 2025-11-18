@@ -1,0 +1,218 @@
+<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>Flipkart AI Recommender</title>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+	</head>
+
+	<body>
+		<!-- Futuristic App Layout -->
+		<div class="app-container">
+			<!-- Sidebar -->
+			<div class="sidebar">
+				<div class="sidebar-header">
+					<div class="logo">
+						<i class="fas fa-robot"></i>
+						<span>AI Assistant</span>
+					</div>
+				</div>
+				<nav class="sidebar-nav">
+					<div class="nav-item active">
+						<i class="fas fa-comments"></i>
+						<span>Chat</span>
+					</div>
+					<div class="nav-item">
+						<i class="fas fa-shopping-cart"></i>
+						<span>Products</span>
+					</div>
+					<div class="nav-item">
+						<i class="fas fa-history"></i>
+						<span>History</span>
+					</div>
+					<div class="nav-item">
+						<i class="fas fa-cog"></i>
+						<span>Settings</span>
+					</div>
+				</nav>
+				<div class="sidebar-footer">
+					<div class="user-profile">
+						<div class="avatar">
+							<i class="fas fa-user"></i>
+						</div>
+						<span>User</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Main Content -->
+			<div class="main-content">
+				<!-- Header -->
+				<header class="app-header">
+					<div class="header-left">
+						<h1 class="app-title">Flipkart AI Recommender</h1>
+						<div class="status-indicator">
+							<div class="status-dot"></div>
+							<span>Online</span>
+						</div>
+					</div>
+					<div class="header-right">
+						<div class="header-actions">
+							<button class="action-btn">
+								<i class="fas fa-bell"></i>
+							</button>
+							<button class="action-btn">
+								<i class="fas fa-search"></i>
+							</button>
+						</div>
+					</div>
+				</header>
+
+				<!-- Chat Container -->
+				<div class="chat-container">
+					<div class="chat-messages" id="messageFormeight">
+						<!-- Initial welcome message -->
+						<div class="message-wrapper bot-message">
+							<div class="message-avatar">
+								<img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png" alt="Bot">
+							</div>
+							<div class="message-content">
+								<div class="message-bubble">
+									<div class="message-text">
+										🚀 Welcome to Flipkart AI Recommender! I'm your intelligent shopping assistant powered by advanced AI. Ask me about products, get personalized recommendations, or explore the latest trends. How can I help you today?
+									</div>
+									<div class="message-time">Just now</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Typing Indicator -->
+					<div class="typing-indicator" id="typing-indicator" style="display: none;">
+						<div class="typing-avatar">
+							<img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png" alt="Bot">
+						</div>
+						<div class="typing-bubble">
+							<div class="typing-dots">
+								<span></span>
+								<span></span>
+								<span></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Input Area -->
+					<div class="chat-input-container">
+						<form id="messageArea" class="chat-input-form">
+							<div class="input-wrapper">
+								<input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="chat-input" required/>
+								<button type="submit" id="send" class="send-button">
+									<i class="fas fa-paper-plane"></i>
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			$(document).ready(function() {
+				// Function to format text as bullet points
+				function formatAsBulletPoints(text) {
+					// Split by newlines and filter out empty lines
+					var lines = text.split('\n').filter(function(line) {
+						return line.trim().length > 0;
+					});
+
+					// If only one line, return as is
+					if (lines.length <= 1) {
+						return text;
+					}
+
+					// Format each line as a bullet point
+					var formattedLines = lines.map(function(line) {
+						var trimmedLine = line.trim();
+						// Add bullet if it doesn't already start with one
+						if (!trimmedLine.startsWith('•') && !trimmedLine.startsWith('-') && !trimmedLine.startsWith('*')) {
+							return '• ' + trimmedLine;
+						}
+						return trimmedLine;
+					});
+
+					return formattedLines.join('<br>');
+				}
+
+				// Auto-scroll to bottom
+				function scrollToBottom() {
+					setTimeout(function() {
+						var chatContainer = $("#messageFormeight");
+						chatContainer.animate({
+							scrollTop: chatContainer[0].scrollHeight
+						}, 300); // Smooth scroll animation
+					}, 50); // Reduced delay for better responsiveness
+				}
+
+				// Typing indicator
+				function showTypingIndicator() {
+					$("#typing-indicator").show();
+					scrollToBottom();
+				}
+
+				function hideTypingIndicator() {
+					$("#typing-indicator").hide();
+				}
+
+				$("#messageArea").on("submit", function(event) {
+					event.preventDefault();
+					const date = new Date();
+					const hour = date.getHours();
+					const minute = date.getMinutes();
+					const str_time = hour + ":" + minute;
+					var rawText = $("#text").val().trim();
+
+					if (rawText === "") return;
+
+					var userHtml = '<div class="message-wrapper user-message"><div class="message-content"><div class="message-bubble"><div class="message-text">' + rawText + '</div><div class="message-time">' + str_time + '</div></div></div><div class="message-avatar"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" alt="You"></div></div>';
+
+					$("#text").val("");
+					$("#messageFormeight").append(userHtml);
+					scrollToBottom();
+
+					// Show typing indicator
+					showTypingIndicator();
+					scrollToBottom();
+
+					$.ajax({
+						data: {
+							msg: rawText,
+						},
+						type: "POST",
+						url: "/get",
+					}).done(function(data) {
+						hideTypingIndicator();
+						// Format response as bullet points if it contains multiple lines
+						var formattedData = formatAsBulletPoints(data);
+						var botHtml = '<div class="message-wrapper bot-message"><div class="message-avatar"><img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png" alt="Bot"></div><div class="message-content"><div class="message-bubble"><div class="message-text">' + formattedData + '</div><div class="message-time">' + str_time + '</div></div></div></div>';
+						$("#messageFormeight").append(botHtml);
+						scrollToBottom();
+					}).fail(function() {
+						hideTypingIndicator();
+						var errorHtml = '<div class="message-wrapper bot-message"><div class="message-avatar"><img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png" alt="Bot"></div><div class="message-content"><div class="message-bubble"><div class="message-text">Sorry, something went wrong. Please try again.</div><div class="message-time">' + str_time + '</div></div></div></div>';
+						$("#messageFormeight").append(errorHtml);
+						scrollToBottom();
+					});
+				});
+			});
+		</script>
+
+	</body>
+</html>
